@@ -7,6 +7,8 @@ import DocumentManagementService from '../../services/documentManagementService'
 import { Role, Roles } from '../../@types/roles'
 import CourtDataIngestionService from '../../services/courtDataIngestionService'
 import { CourtDocument } from '../../@types/courtDataIngestionApi/types'
+import config from '../../config'
+import { PRISON_ROLES, SUPPORT_ROLE } from '../courtDocuments/access'
 
 jest.mock('../../services/documentManagementService')
 jest.mock('../../services/courtDataIngestionService')
@@ -21,19 +23,22 @@ const defaultServices = {
   courtDataIngestionService,
 }
 
-const defaultUser = {
+let currentUser: Express.User
+
+const supportUser = {
   ...user,
   hasAdjustmentsAccess: true,
   hasRasAccess: true,
   hasRecallsAccess: true,
-  roles: [Roles.getRole(Role.COURTCASE_RELEASEDATE_SUPPORT)],
+  roles: [SUPPORT_ROLE],
 }
 
 beforeEach(() => {
+  currentUser = supportUser
   app = appWithAllRoutes({
     services: defaultServices,
     userSupplier: () => {
-      return defaultUser
+      return currentUser
     },
   })
 })
@@ -43,8 +48,21 @@ afterEach(() => {
 })
 
 describe('Route Handlers - Unmatched documents role check access control', () => {
-  let appWithoutAccess: Express
-  const userWithoutAccess = { ...defaultUser, roles: [] as string[] }
+  const prisonsUser = {
+    ...user,
+    hasAdjustmentsAccess: true,
+    hasRasAccess: true,
+    hasRecallsAccess: true,
+    roles: PRISON_ROLES,
+  }
+
+  const userWithoutAccess = {
+    ...user,
+    hasAdjustmentsAccess: true,
+    hasRasAccess: true,
+    hasRecallsAccess: true,
+    roles: [Roles.getRole(Role.COURT_CASES)],
+  }
 
   const documentId = '4fd5f7b0-eebf-4b69-9489-0cc48550e03b'
   type DocumentRoute = { method: 'get' | 'post'; path: string }
@@ -59,31 +77,45 @@ describe('Route Handlers - Unmatched documents role check access control', () =>
     method === 'post' ? request(testApp).post(path).send() : request(testApp).get(path)
 
   beforeEach(() => {
-    appWithoutAccess = appWithAllRoutes({
-      services: defaultServices,
-      userSupplier: () => userWithoutAccess,
-    })
-
     documentManagementService.searchDocument.mockResolvedValue(documents)
     documentManagementService.getDocument.mockResolvedValue(documents.results[0] as Document)
     documentManagementService.downloadDocument.mockReturnValue(fileDownload)
     courtDataIngestionService.getUnmatchedDocuments.mockResolvedValue(cpDocuments)
   })
 
-  it('the documents page redirects to the auth error page without the COURTCASE_RELEASEDATE_SUPPORT role', () => {
-    return call(appWithoutAccess, pageRoute).expect(constants.HTTP_STATUS_FOUND).expect('Location', '/authError')
+  afterEach(() => {
+    config.courtDocuments.openToPrisons = false
   })
 
-  it.each(downloadRoutes)('$method $path returns 302 without the COURTCASE_RELEASEDATE_SUPPORT role', route => {
-    return call(appWithoutAccess, route).expect(res => {
-      expect(res.status).toBe(302)
-    })
+  const deniedScenarios = [
+    { appUser: userWithoutAccess, openToPrisons: false },
+    { appUser: userWithoutAccess, openToPrisons: true },
+    { appUser: prisonsUser, openToPrisons: false },
+  ]
+  const deniedCases = deniedScenarios.flatMap(scenario => allRoutes.map(route => ({ route, ...scenario })))
+
+  it('page redirects to the auth error page when user neither SUPPORT_ROLE role nor PRISON_ROLES', () => {
+    currentUser = userWithoutAccess
+    return call(app, pageRoute).expect(constants.HTTP_STATUS_FOUND).expect('Location', '/authError')
   })
 
-  it.each(allRoutes)(
-    '$method $path does not reach any downstream service without the COURTCASE_RELEASEDATE_SUPPORT role',
-    async route => {
-      await call(appWithoutAccess, route)
+  it.each(deniedCases)(
+    '$route.method $route.path returns 302 when user with roles $appUser.roles does not have SUPPORT_ROLE role, or when has all PRISON_ROLES but openToPrisons=$openToPrisons is false',
+    ({ route, appUser, openToPrisons }) => {
+      currentUser = appUser
+      config.courtDocuments.openToPrisons = openToPrisons
+      return call(app, route).expect(res => {
+        expect(res.status).toBe(302)
+      })
+    },
+  )
+
+  it.each(deniedCases)(
+    '$route.method $route.path does not reach any downstream service when user has neither SUPPORT role nor PRISON_ROLES',
+    async ({ route, appUser, openToPrisons }) => {
+      currentUser = appUser
+      config.courtDocuments.openToPrisons = openToPrisons
+      await call(app, route)
 
       expect(documentManagementService.searchDocument).not.toHaveBeenCalled()
       expect(documentManagementService.getDocument).not.toHaveBeenCalled()
@@ -92,9 +124,18 @@ describe('Route Handlers - Unmatched documents role check access control', () =>
     },
   )
 
-  it.each(allRoutes)(
-    '$method $path is not denied when the user holds the COURTCASE_RELEASEDATE_SUPPORT role',
-    async route => {
+  const allowedScenarios = [
+    { appUser: supportUser, openToPrisons: false },
+    { appUser: supportUser, openToPrisons: true },
+    { appUser: prisonsUser, openToPrisons: true },
+  ]
+  const allowedCases = allowedScenarios.flatMap(scenario => allRoutes.map(route => ({ route, ...scenario })))
+
+  it.each(allowedCases)(
+    '$route.method $route.path is not denied when user has SUPPORT role or all PRISON_ROLES and openToPrisons is enabled',
+    async ({ route, appUser, openToPrisons }) => {
+      currentUser = appUser
+      config.courtDocuments.openToPrisons = openToPrisons
       const res = await call(app, route)
 
       expect(res.status).not.toBe(constants.HTTP_STATUS_FORBIDDEN)
@@ -103,7 +144,7 @@ describe('Route Handlers - Unmatched documents role check access control', () =>
   )
 })
 
-describe('Route Handlers - Valid Document Before Download', () => {
+describe('Validate document is Unmatched before downloading', () => {
   it('should return valid download when prisonerId is null', () => {
     documentManagementService.getDocument.mockResolvedValue(documents.results[0] as Document)
     documentManagementService.downloadDocument.mockReturnValueOnce(fileDownload)

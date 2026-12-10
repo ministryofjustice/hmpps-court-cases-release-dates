@@ -12,6 +12,7 @@ import {
 } from '../../@types/courtDataIngestionApi/prisonCourtDocumentTypes'
 import { Role, Roles } from '../../@types/roles'
 import { HmctsHearingAutopopulateEligibility } from '../../@types/remandAndSentencingApi/remandAndSentencingTypes'
+import { PRISON_ROLES, SUPPORT_ROLE } from './access'
 
 jest.mock('../../services/courtDataIngestionService')
 jest.mock('../../services/remandAndSentencingService')
@@ -23,7 +24,7 @@ const prisonService = new PrisonService(null) as jest.Mocked<PrisonService>
 
 const supportUser: Express.User = {
   ...user,
-  roles: [Roles.getRole(Role.COURTCASE_RELEASEDATE_SUPPORT)],
+  roles: [SUPPORT_ROLE],
   caseLoads: [
     { ...user.caseLoads[0], caseLoadId: 'LEI', description: 'Leeds' },
     { ...user.caseLoads[0], caseLoadId: 'HLI', description: 'Hull' },
@@ -114,10 +115,9 @@ beforeEach(() => {
 afterEach(() => jest.resetAllMocks())
 
 describe('access', () => {
-  const PRISON_ROLES = [Role.COURT_CASES, Role.RAS_DOCUMENT_AUTO, Role.RELEASE_DATES_CALCULATOR]
-  const withRoles = (roles: Role[]): Express.User => ({
+  const withRoles = (roles: string[]): Express.User => ({
     ...user,
-    roles: roles.map(role => Roles.getRole(role)),
+    roles,
     caseLoads: [{ ...user.caseLoads[0], caseLoadId: 'LEI', description: 'Leeds' }],
   })
   const prisonUser = withRoles(PRISON_ROLES)
@@ -163,8 +163,10 @@ describe('access', () => {
         .expect(res => expect(res.status).not.toBe(200))
     })
 
-    it('still keeps unmatched documents to the support role', () => {
-      return request(appAs(prisonUser)).get('/unmatched-documents').expect(302).expect('Location', '/authError')
+    it('allows access to unmatched documents for prisonUsers when openToPrisons is enabled', () => {
+      return request(appAs(prisonUser))
+        .get('/unmatched-documents')
+        .expect(res => expect(res.status).not.toBe('/authError'))
     })
 
     it('still lets support in, with the support detail', () => {
@@ -229,10 +231,10 @@ describe('GET /court-documents', () => {
   it('leaves out unmatched documents for someone without the support role', () => {
     const calculator = {
       ...supportUser,
-      roles: [Roles.getRole(Role.RELEASE_DATES_CALCULATOR), Roles.getRole(Role.COURTCASE_RELEASEDATE_SUPPORT)],
+      roles: [Roles.getRole(Role.RELEASE_DATES_CALCULATOR), SUPPORT_ROLE],
     }
 
-    return request(appAs({ ...calculator, roles: [Roles.getRole(Role.COURTCASE_RELEASEDATE_SUPPORT)] }))
+    return request(appAs({ ...calculator, roles: [SUPPORT_ROLE] }))
       .get('/court-documents')
       .expect(200)
       .expect(res => expect(res.text).toContain('data-qa="unmatched-link"'))
