@@ -48,7 +48,7 @@ afterEach(() => {
 })
 
 describe('Route Handlers - Unmatched documents role check access control', () => {
-  const allPrisonsUser = {
+  const prisonsUser = {
     ...user,
     hasAdjustmentsAccess: true,
     hasRasAccess: true,
@@ -90,7 +90,7 @@ describe('Route Handlers - Unmatched documents role check access control', () =>
   const deniedScenarios = [
     { appUser: userWithoutAccess, openToPrisons: false },
     { appUser: userWithoutAccess, openToPrisons: true },
-    { appUser: allPrisonsUser, openToPrisons: false },
+    { appUser: prisonsUser, openToPrisons: false },
   ]
   const deniedCases = deniedScenarios.flatMap(scenario => allRoutes.map(route => ({ route, ...scenario })))
 
@@ -127,7 +127,7 @@ describe('Route Handlers - Unmatched documents role check access control', () =>
   const allowedScenarios = [
     { appUser: supportUser, openToPrisons: false },
     { appUser: supportUser, openToPrisons: true },
-    { appUser: allPrisonsUser, openToPrisons: true },
+    { appUser: prisonsUser, openToPrisons: true },
   ]
   const allowedCases = allowedScenarios.flatMap(scenario => allRoutes.map(route => ({ route, ...scenario })))
 
