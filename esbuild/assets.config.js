@@ -41,7 +41,7 @@ const getAssetsConfig = buildConfig => ({
     }),
     sassPlugin({
       quietDeps: true,
-      importers: [new NodePackageImporter()],
+      importers: [new NodePackageImporter(process.cwd())],
       loadPaths: [process.cwd(), path.join(process.cwd(), 'node_modules')],
     }),
     buildNotificationPlugin('Assets', buildConfig.isWatchMode),
