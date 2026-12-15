@@ -46,7 +46,7 @@
     "@ministryofjustice/frontend": "^12.0.2",
     "@ministryofjustice/hmpps-audit-client": "^2.3.0",
     "@ministryofjustice/hmpps-auth-clients": "^3.1.0",
-    "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.0",
+    "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.1",
     "@ministryofjustice/hmpps-prison-permissions-lib": "5.3.1",
     "@ministryofjustice/hmpps-rest-client": "^2.3.0",
     "@types/lodash": "^4.17.28",
@@ -68,9 +68,9 @@
     "express": "^5.3.0",
     "express-prom-bundle": "^9.0.0",
     "express-session": "^1.19.0",
-    "filesize": "^11.0.35",
+    "filesize": "^11.0.36",
     "govuk-frontend": "^6.6.0",
-    "helmet": "^8.3.0",
+    "helmet": "^8.3.1",
     "http-errors": "^2.0.1",
     "jwt-decode": "^4.0.0",
     "lodash": "^4.18.1",
@@ -87,7 +87,7 @@
   "devDependencies": {
     "@jgoz/esbuild-plugin-typecheck": "^5.0.0",
     "@ministryofjustice/eslint-config-hmpps": "^1.0.4",
-    "@ministryofjustice/frontend-types": "2.1.0",
+    "@ministryofjustice/frontend-types": "2.1.1",
     "@ministryofjustice/hmpps-npm-script-allowlist": "0.1.0",
     "@ministryofjustice/hmpps-precommit-hooks": "3.1.0",
     "@playwright/test": "1.65.2",
@@ -123,12 +123,12 @@
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
     "jsonwebtoken": "^9.0.3",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "nock": "^15.0.7",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.2",
     "prettier-plugin-jinja-template": "^2.2.0",
-    "sass": "^1.108.2",
+    "sass": "^1.109.0",
     "supertest": "^7.3.2",
     "ts-jest": "^29.4.15",
     "typescript": "^5.9.3"
@@ -136,7 +136,7 @@
   "//": "Note: js-yaml is pinned to 4.3.2 in overrides due to openapi-typescript ^7.13.0 (@redocly/openapi-core 1.x) incompatibility with js-yaml 5.x. Remove this override and the Renovate rule once openapi-typescript supports js-yaml 5.x",
   "overrides": {
     "@opentelemetry/core": "3.1.2",
-    "form-data": "4.0.6",
-    "js-yaml": "4.3.2"
+    "form-data": "4.0.7",
+    "js-yaml": "4.3.3"
   }
 }
