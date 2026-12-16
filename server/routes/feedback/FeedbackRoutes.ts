@@ -23,6 +23,9 @@ export default class FeedbackRoutes {
     if (req.body.feedback === 'adjustments') {
       return res.redirect('https://www.smartsurvey.co.uk/s/Adjustments-Helpusbuildbetterservices/')
     }
+    if (req.body.feedback === 'ras') {
+      return res.redirect('https://www.smartsurvey.co.uk/s/courtcases_and_documents/')
+    }
     return res.redirect('/feedback')
   }
 }

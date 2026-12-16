@@ -44,6 +44,7 @@ describe('Test feedback page', () => {
     selected         | url
     ${'crds'}        | ${'https://www.smartsurvey.co.uk/s/calculatereleasedates/'}
     ${'adjustments'} | ${'https://www.smartsurvey.co.uk/s/Adjustments-Helpusbuildbetterservices/'}
+    ${'ras'}         | ${'https://www.smartsurvey.co.uk/s/courtcases_and_documents/'}
   `('POST /feedback redirects to the correct page', ({ selected, url }) => {
     return request(app).post('/feedback').type('form').send({ feedback: selected }).expect(302).expect('Location', url)
   })
