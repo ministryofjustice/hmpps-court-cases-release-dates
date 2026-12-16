@@ -619,11 +619,11 @@ describe('Route Handlers - Readonly Overview', () => {
       expect(res.text).toContain('Offence Aggravated by Terrorist Connection')
       expect(res.text).toContain('Sentence date')
       expect(res.text).toContain('23/05/2026')
-      expect(res.text).not.toContain('Value')
+      expect(res.text).toContain('Value')
+      expect(res.text).toContain('£50')
     })
 
     it('should only show value on monetary value offences', async () => {
-      config.featureToggles.chargeValue = true
       prisonerSearchService.getByPrisonerNumber.mockResolvedValue({
         prisonerNumber: 'A12345B',
         prisonId: 'HLI',
@@ -635,10 +635,7 @@ describe('Route Handlers - Readonly Overview', () => {
       })
 
       const res = await request(app).get('/prisoner/A12345B/readonly-overview').expect(200)
-      expect(res.text).toContain('Value')
-      expect(res.text).toContain('£50')
       expect(res.text).not.toContain('£80')
-      config.featureToggles.chargeValue = false
     })
 
     it('should handle an empty court cases page and still render', async () => {
