@@ -51,7 +51,6 @@ export default function nunjucksSetup(app: express.Express, applicationInfo: App
   app.locals.buildNumber = config.buildNumber
   app.locals.calculateReleaseDatesUiUrl = config.applications.calculateReleaseDates.url
   app.locals.immigrationDetentionEnabled = config.applications.immigrationDetention.enabled
-  app.locals.chargeValueEnabled = config.featureToggles.chargeValue
 
   if (config.environmentName === 'LOCAL') {
     app.locals.environment = 'local'
