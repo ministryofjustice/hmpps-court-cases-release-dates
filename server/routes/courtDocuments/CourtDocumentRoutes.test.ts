@@ -952,7 +952,8 @@ describe('GET /court-documents/:prisonCode', () => {
     ])
     const res = await request(app).get('/court-documents/LEI/day?date=2026-09-08').expect(200)
 
-    expect(res.text).toMatch(/govuk-tag--red[^>]*>\s*Existing case/)
+    expect(res.text).toMatch(/govuk-tag--red[^>]*>\s*Different charges/)
+    expect(res.text).toMatch(/govuk-tag--grey[^>]*>\s*Existing case/)
     expect(res.text).toMatch(/govuk-tag--grey[^>]*>\s*Remand warrant/)
     expect(res.text).not.toContain('No autocomplete for')
     expect(res.text).not.toContain('Repeat hearings not offered')

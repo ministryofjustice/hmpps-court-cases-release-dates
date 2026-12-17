@@ -202,10 +202,11 @@ export default class ArrivalCard {
     }
     if (this.autocompleteEligibility?.features?.find(it => it.type === 'EXISTING_CASE_DIFFERENT_CHARGES')) {
       facts.push('Existing case')
+      facts.push(this.textFor('EXISTING_CASE_DIFFERENT_CHARGES'))
     }
     if (this.autocompleteEligibility?.features?.find(it => it.type === 'EXISTING_CASE_MATCHING_CHARGES')) {
       facts.push('Existing case')
-      facts.push('Matching charges')
+      facts.push(this.textFor('EXISTING_CASE_MATCHING_CHARGES'))
     }
     return facts
   }
@@ -239,7 +240,7 @@ export default class ArrivalCard {
       case 'EXISTING_CASE_MATCHING_CHARGES':
         return 'Matching charges'
       case 'EXISTING_CASE_DIFFERENT_CHARGES':
-        return 'Existing case'
+        return 'Different charges'
       case 'REMAND_WARRANT':
         return 'Remand warrant'
       case 'SENTENCING_WARRANT':
