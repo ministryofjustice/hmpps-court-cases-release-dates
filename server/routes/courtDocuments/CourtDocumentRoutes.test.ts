@@ -555,7 +555,7 @@ describe('GET /court-documents/:prisonCode', () => {
     remandAndSentencingService.areHmctsHearingsEligibleForAutopopulate.mockResolvedValue([
       {
         ...eligibility,
-        features: [{ type: 'NEW_SENTENCING_APPEARANCE_ON_EXISTING_CASE', enabled: false }],
+        features: [{ type: 'EXISTING_CASE_DIFFERENT_CHARGES', enabled: false }],
         cases: [{ caseReference: CASE_REFERENCE, caseUniqueIdentifier: 'case-uuid-1' }],
       },
     ])
@@ -615,7 +615,7 @@ describe('GET /court-documents/:prisonCode', () => {
     remandAndSentencingService.areHmctsHearingsEligibleForAutopopulate.mockResolvedValue([
       {
         ...eligibility,
-        features: [{ type: 'NEW_SENTENCING_APPEARANCE_ON_EXISTING_CASE', enabled: false }],
+        features: [{ type: 'EXISTING_CASE_DIFFERENT_CHARGES', enabled: false }],
         cases: [{ caseReference: CASE_REFERENCE, caseUniqueIdentifier: '1231' }],
       },
     ])
@@ -927,6 +927,7 @@ describe('GET /court-documents/:prisonCode', () => {
       {
         ...eligibility,
         cases: [{ caseReference: CASE_REFERENCE, caseUniqueIdentifier: '1231' }],
+        features: [{ type: 'EXISTING_CASE_DIFFERENT_CHARGES', enabled: false }],
         hasBeenCompleted: true,
       },
     ])
@@ -945,7 +946,7 @@ describe('GET /court-documents/:prisonCode', () => {
       {
         ...eligibility,
         cases: [{ caseReference: CASE_REFERENCE, caseUniqueIdentifier: '1231' }],
-        features: [{ type: 'NEW_REMAND_APPEARANCE_ON_EXISTING_CASE', enabled: false }],
+        features: [{ type: 'EXISTING_CASE_DIFFERENT_CHARGES', enabled: false }],
         hasBeenCompleted: false,
       },
     ])
@@ -962,7 +963,7 @@ describe('GET /court-documents/:prisonCode', () => {
       {
         ...eligibility,
         cases: [{ caseReference: CASE_REFERENCE, caseUniqueIdentifier: '1231' }],
-        features: [{ type: 'NEW_REMAND_APPEARANCE_ON_EXISTING_CASE', enabled: true }],
+        features: [{ type: 'EXISTING_CASE_MATCHING_CHARGES', enabled: true }],
         hasBeenCompleted: false,
       },
     ])

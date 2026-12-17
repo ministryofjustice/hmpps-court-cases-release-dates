@@ -198,10 +198,15 @@ export default class ArrivalCard {
     if (this.references.length > 1) facts.push('Several cases')
 
     if (this.hasExistingCase) {
-      facts.push('Existing case')
       if (this.isDone) facts.push('Existing appearance')
     }
-
+    if (this.autocompleteEligibility?.features?.find(it => it.type === 'EXISTING_CASE_DIFFERENT_CHARGES')) {
+      facts.push('Existing case')
+    }
+    if (this.autocompleteEligibility?.features?.find(it => it.type === 'EXISTING_CASE_MATCHING_CHARGES')) {
+      facts.push('Existing case')
+      facts.push('Matching charges')
+    }
     return facts
   }
 
@@ -231,14 +236,16 @@ export default class ArrivalCard {
     switch (type) {
       case 'MULTIPLE_CASE_REFERENCES':
         return 'Several cases'
-      case 'NEW_REMAND_APPEARANCE_ON_EXISTING_CASE':
-        return 'Existing case'
-      case 'NEW_SENTENCING_APPEARANCE_ON_EXISTING_CASE':
+      case 'EXISTING_CASE_MATCHING_CHARGES':
+        return 'Matching charges'
+      case 'EXISTING_CASE_DIFFERENT_CHARGES':
         return 'Existing case'
       case 'REMAND_WARRANT':
         return 'Remand warrant'
       case 'SENTENCING_WARRANT':
         return 'Sentencing warrant'
+      case 'MIXED_WARRANTS':
+        return 'Sentencing and remand warrant'
       default:
         return null
     }
