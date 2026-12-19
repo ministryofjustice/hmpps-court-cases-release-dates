@@ -40,10 +40,10 @@
     "npm": "^11"
   },
   "dependencies": {
-    "@microsoft/applicationinsights-clickanalytics-js": "^3.4.6",
-    "@microsoft/applicationinsights-web": "^3.4.6",
+    "@microsoft/applicationinsights-clickanalytics-js": "^3.4.7",
+    "@microsoft/applicationinsights-web": "^3.4.7",
     "@ministryofjustice/eslint-config-hmpps": "^1.0.4",
-    "@ministryofjustice/frontend": "^13.0.0",
+    "@ministryofjustice/frontend": "^13.0.1",
     "@ministryofjustice/hmpps-audit-client": "^2.3.0",
     "@ministryofjustice/hmpps-auth-clients": "^3.1.0",
     "@ministryofjustice/hmpps-court-cases-release-dates-design": "5.5.1",
@@ -126,7 +126,7 @@
     "lint-staged": "^17.7.0",
     "nock": "^15.0.7",
     "openapi-typescript": "^7.13.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "prettier-plugin-jinja-template": "^2.2.0",
     "sass": "^1.109.0",
     "supertest": "^7.3.2",
